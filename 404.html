@@ -12,15 +12,46 @@
       content="default-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: ws://localhost:* ws://127.0.0.1:* wss://localhost:* wss://127.0.0.1:*;"
     />
     <!-- Иконка 10b (тёмный лист с лаймовым замком): файлы в public/, см. docs/design-system.md -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- По умолчанию (тёмная тема) — зелёная иконка. Для светлой темы script ниже и theme.ts подменяют href на data-light. -->
+    <link rel="manifest" href="/manifest.webmanifest" data-light="/manifest-light.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" data-light="/light/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" data-light="/light/favicon.svg" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" data-light="/light/favicon-32.png" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" data-light="/light/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" data-light="/light/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="SkanPDF" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!--
+      Тема (тёмная по умолчанию / светлая Fluent Air): выбираем до первой отрисовки, чтобы не мигало.
+      Порядок: ?theme=light|dark в адресе → localStorage "skanpdf-theme" → тёмная.
+      Вместе с темой выбираются иконка вкладки, apple-touch-icon и манифест (зелёные / синие), см. src/theme.ts.
+    -->
+    <script>
+      (function () {
+        var theme = "dark";
+        try {
+          var q = new URLSearchParams(location.search).get("theme");
+          if (q === "light" || q === "dark") {
+            theme = q;
+            localStorage.setItem("skanpdf-theme", q);
+          } else if (localStorage.getItem("skanpdf-theme") === "light") {
+            theme = "light";
+          }
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", theme === "light" ? "#FAF9F8" : "#000000");
+        if (theme === "light") {
+          var ls = document.querySelectorAll("link[data-light]");
+          for (var i = 0; i < ls.length; i++) {
+            ls[i].setAttribute("data-dark", ls[i].getAttribute("href"));
+            ls[i].setAttribute("href", ls[i].getAttribute("data-light"));
+          }
+        }
+      })();
+    </script>
     <meta name="skanpdf-build" content="Бета 3 · 03.12.2026" />
     <title>SkanPDF</title>
     <!--
@@ -43,9 +74,9 @@
         });
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CtvaF44v.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Cs0lzn86.css">
-  <link rel="manifest" href="/manifest.webmanifest"></head>
+    <script type="module" crossorigin src="/assets/index-CsWa1zG3.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CRyVySc3.css">
+  </head>
   <body>
     <div id="root"></div>
   </body>
